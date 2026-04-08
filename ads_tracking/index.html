@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexTrack - Ads Performance Tracking & Executive Dashboard</title>
+    <meta name="description" content="A premium, executive-level dashboard for multi-channel ads performance tracking. Analyze ROI, generate insights, and make data-driven marketing decisions.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- PapaParse for CSV -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="ph-fill ph-chart-line-up"></i>
+                <h2>NexTrack</h2>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Data Management</h3>
+                <div class="data-actions">
+                    <button class="btn btn-primary" id="btn-upload-trigger">
+                        <i class="ph ph-upload-simple"></i> Upload CSV
+                    </button>
+                    <input type="file" id="csv-upload" accept=".csv" class="hidden">
+                    
+                    <button class="btn btn-outline" id="btn-load-sample">
+                        <i class="ph ph-magic-wand"></i> Load Sample Data
+                    </button>
+
+                    <button class="btn btn-danger" id="btn-clear-data">
+                        <i class="ph ph-trash"></i> Clear Data
+                    </button>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Filters</h3>
+                <div class="filter-group">
+                    <label for="filter-date-start">Start Date</label>
+                    <input type="date" id="filter-date-start">
+                </div>
+                <div class="filter-group">
+                    <label for="filter-date-end">End Date</label>
+                    <input type="date" id="filter-date-end">
+                </div>
+                <div class="filter-group">
+                    <label for="filter-channel">Channel</label>
+                    <select id="filter-channel">
+                        <option value="All">All Channels</option>
+                        <option value="Facebook">Facebook</option>
+                        <option value="TikTok">TikTok</option>
+                        <option value="Google">Google</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filter-campaign">Campaign</label>
+                    <select id="filter-campaign">
+                        <option value="All">All Campaigns</option>
+                    </select>
+                </div>
+                <!-- Add apply filters button to prevent too much thrashing -->
+                <button class="btn btn-primary btn-full mt-10" id="btn-apply-filters">
+                    Apply Filters
+                </button>
+                <div class="mt-10 export-wrapper">
+                    <button class="btn btn-text" id="btn-export-csv">
+                        <i class="ph ph-download-simple"></i> Export Current View
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <h1>Executive Dashboard</h1>
+                    <p class="subtitle">Multi-channel campaign performance overview</p>
+                </div>
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name=Admin+User&background=6366f1&color=fff" alt="User Avatar" class="avatar">
+                </div>
+            </header>
+
+            <div class="scrollable-content">
+                <!-- KPI Section -->
+                <section class="kpi-grid">
+                    <div class="card kpi-card">
+                        <div class="kpi-icon money"><i class="ph ph-currency-dollar"></i></div>
+                        <div class="kpi-info">
+                            <h4>Total Spend</h4>
+                            <h2 id="kpi-spend">$0.00</h2>
+                        </div>
+                    </div>
+                    <div class="card kpi-card">
+                        <div class="kpi-icon revenue"><i class="ph ph-trend-up"></i></div>
+                        <div class="kpi-info">
+                            <h4>Total Revenue</h4>
+                            <h2 id="kpi-revenue">$0.00</h2>
+                        </div>
+                    </div>
+                    <div class="card kpi-card">
+                        <div class="kpi-icon roas"><i class="ph ph-target"></i></div>
+                        <div class="kpi-info">
+                            <h4>Overall ROAS</h4>
+                            <h2 id="kpi-roas">0.00x</h2>
+                        </div>
+                    </div>
+                    <div class="card kpi-card">
+                        <div class="kpi-icon conversion"><i class="ph ph-users"></i></div>
+                        <div class="kpi-info">
+                            <h4>Total Conversions</h4>
+                            <h2 id="kpi-conversions">0</h2>
+                        </div>
+                    </div>
+                    <div class="card kpi-card">
+                        <div class="kpi-icon cpa"><i class="ph ph-shopping-cart"></i></div>
+                        <div class="kpi-info">
+                            <h4>Avg. CPA</h4>
+                            <h2 id="kpi-cpa">$0.00</h2>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- AI Insight Engine Section -->
+                <section class="insight-engine">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="ph-fill ph-sparkle text-purple"></i> Smart Insights & Decision Support</h3>
+                        </div>
+                        <div class="insights-list" id="insights-container">
+                            <p class="empty-state">Load data to generate AI insights.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Charts Section -->
+                <section class="charts-grid">
+                    <div class="card chart-card wide">
+                        <div class="card-header">
+                            <h3>Spend vs Revenue Over Time</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h3>ROAS by Campaign</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="roasChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h3>Spend Allocation</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="allocationChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Data Table Section -->
+                <section class="data-table-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Raw Performance Data</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Campaign</th>
+                                        <th>Channel</th>
+                                        <th>Spend</th>
+                                        <th>Impressions</th>
+                                        <th>Clicks</th>
+                                        <th>Conversions</th>
+                                        <th>Revenue</th>
+                                        <th>ROAS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-body">
+                                    <tr>
+                                        <td colspan="9" class="empty-state text-center">No data available</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
